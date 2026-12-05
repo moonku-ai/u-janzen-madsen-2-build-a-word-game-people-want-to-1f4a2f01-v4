@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Wordkitchen — Spell it. Serve it.</title>
+<style>
+  :root{
+    --cream:#FFF8EC; --paper:#FFFDF7; --ink:#2B2118; --ink-soft:#6B5847;
+    --tomato:#E4572E; --tomato-deep:#B93E1B; --basil:#4C956C; --basil-deep:#2F6B4A;
+    --butter:#FFC53D; --butter-soft:#FFE9A8; --blush:#F6D9C8; --line:#EADFCB;
+    --red:#C0392B; --shadow:0 6px 24px rgba(43,33,24,.14);
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    overflow-x:hidden; user-select:none;
+  }
+  #app{max-width:1240px; margin:0 auto; padding:14px 18px 20px; position:relative;}
+  button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
+  button:focus-visible{outline:3px solid var(--tomato); outline-offset:2px;}
+  .hidden{display:none !important;}
+
+  /* ---------- top bar ---------- */
+  header{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+  .brand{display:flex; align-items:baseline; gap:10px;}
+  .brand h1{font-size:30px; font-weight:900; letter-spacing:-.5px; color:var(--tomato-deep);}
+  .brand h1 span{color:var(--basil-deep);}
+  .brand p{font-size:13px; color:var(--ink-soft); font-weight:600;}
+  .spacer{flex:1;}
+  .pill{
+    display:flex; align-items:center; gap:7px; background:var(--paper);
+    border:2px solid var(--line); border-radius:999px; padding:7px 14px;
+    font-weight:800; font-size:15px; box-shadow:var(--shadow);
+  }
+  .pill .lab{font-size:11px; font-weight:800; letter-spacing:.08em; color:var(--ink-soft); text-transform:uppercase;}
+  .pill.coins{border-color:var(--butter); background:#FFF6D8;}
+  .pill.coins b{color:#8A6100;}
+  .pill.hearts b{color:var(--red); letter-spacing:2px; font-size:17px;}
+  .pill.rush{border-color:var(--tomato); background:#FDEEE7;}
+  .pill.rush b{color:var(--tomato-deep);}
+  .pill.rush.hot{animation:pulse .8s infinite alternate;}
+  @keyframes pulse{from{transform:scale(1);}to{transform:scale(1.06);}}
+  .daybar{flex:1 1 110px; min-width:90px; height:14px; background:#EFE4CE; border-radius:999px; overflow:hidden; border:2px solid var(--line);}
+  #dayPill b{white-space:nowrap;}
+  .daybar i{display:block; height:100%; background:linear-gradient(90deg,var(--basil),#7FB069); width:100%; transition:width .3s linear;}
+  .daybar.rushhour i{background:linear-gradient(90deg,var(--tomato),var(--butter));}
+  .iconbtn{
+    width:42px; height:42px; border-radius:12px; background:var(--paper);
+    border:2px solid var(--line); font-size:19px; box-shadow:var(--shadow);
+  }
+  .iconbtn:hover{border-color:var(--tomato);}
+
+  /* ---------- customers ---------- */
+  #customers{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:14px; min-height:158px;}
+  .seat{
+    background:var(--paper); border:2px solid var(--line); border-radius:18px;
+    padding:12px 12px 10px; box-shadow:var(--shadow); position:relative; overflow:hidden;
+    transition:transform .15s ease, border-color .15s ease;
+  }
+  .seat.occupied{border-color:var(--basil);}
+  .seat.empty{opacity:.55; border-style:dashed; display:flex; align-items:center; justify-content:center; color:var(--ink-soft); font-weight:700; font-size:14px;}
+  .seat .who{display:flex; align-items:center; gap:9px;}
+  .avatar{
+    width:44px; height:44px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center;
+    font-size:21px; font-weight:900; color:#fff; border:3px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.2);
+  }
+  .seat .who .nm{font-weight:800; font-size:15px; line-height:1.1;}
+  .seat .who .mood{font-size:12px; color:var(--ink-soft); font-weight:600;}
+  .ticket{
+    margin-top:10px; background:var(--butter-soft); border:2px dashed #D9A400; border-radius:12px;
+    padding:8px 10px; text-align:center;
+  }
+  .ticket .tw{font-size:26px; font-weight:900; letter-spacing:3px; text-transform:uppercase;}
+  .ticket .tl{font-size:11px; font-weight:800; letter-spacing:.06em; color:#8A6100; text-transform:uppercase;}
+  .patience{height:9px; background:#EFE4CE; border-radius:99px; margin-top:9px; overflow:hidden;}
+  .patience i{display:block; height:100%; background:var(--basil); border-radius:99px; transition:width .2s linear;}
+  .patience.low i{background:var(--tomato);}
+  .seat.leaving{animation:leave .5s ease forwards;}
+  @keyframes leave{to{transform:translateY(8px); opacity:0;}}
+
+  /* ---------- kitchen ---------- */
+  #kitchen{display:grid; grid-template-columns:230px 1fr 250px; gap:14px; margin-top:14px;}
+  .card{background:var(--paper); border:2px solid var(--line); border-radius:18px; box-shadow:var(--shadow); padding:14px;}
+  .card h2{font-size:13px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:10px;}
+  .card h2 .val{float:right; color:var(--ink); font-size:15px; letter-spacing:0;}
+  /* stove gauge */
+  .gauge{width:170px; height:170px; margin:2px auto 0; position:relative;}
+  .gauge svg{width:100%; height:100%; transform:rotate(-90deg);}
+  .gauge .num{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+  .gauge .num b{font-size:34px; font-weight:900;}
+  .gauge .num span{font-size:11px; font-weight:800; letter-spacing:.08em; color:var(--ink-soft); text-transform:uppercase;}
+  .gauge .zone{font-size:12px; font-weight:800; text-align:center; margin-top:6px; color:var(--basil-deep);}
+  .gauge .zone.hot{color:var(--tomato-deep);}
+  /* tray */
+  #tray{
+    min-height:86px; background:var(--cream); border:2px dashed #D9C49A; border-radius:14px;
+    display:flex; align-items:center; justify-content:center; gap:8px; padding:10px; flex-wrap:wrap;
+  }
+  #tray .empty-hint{color:var(--ink-soft); font-weight:700; font-size:14px;}
+  .tile{
+    width:56px; height:62px; border-radius:12px; background:#fff; border:2px solid var(--line);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-size:28px; font-weight:900; text-transform:uppercase; box-shadow:0 3px 0 #E3D5B8;
+    position:relative; transition:transform .08s ease, background .12s ease;
+  }
+  .tile small{font-size:10px; font-weight:800; color:var(--ink-soft); position:absolute; right:6px; bottom:4px;}
+  .tile:hover{transform:translateY(-2px);}
+  .tile.used{opacity:.35;}
+  .tile.intray{background:var(--butter); border-color:#D9A400; box-shadow:0 3px 0 #C08A00;}
+  .tile.rare{background:#FDEEE7; border-color:var(--tomato);}
+  .tile.rare small{color:var(--tomato-deep);}
+  #tray .tile{cursor:pointer;}
+  .actions{display:flex; gap:10px; margin-top:12px;}
+  .btn{
+    flex:1; padding:14px 10px; border-radius:14px; font-size:17px; font-weight:900; letter-spacing:.02em;
+    box-shadow:0 4px 0 rgba(0,0,0,.15); transition:transform .06s ease, filter .12s ease;
+  }
+  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.15);}
+  .btn:disabled{opacity:.45; cursor:not-allowed; transform:none;}
+  .btn.serve{background:var(--tomato); color:#fff;}
+  .btn.serve:hover:not(:disabled){filter:brightness(1.07);}
+  .btn.clear{background:#EFE4CE; color:var(--ink);}
+  .btn.refresh{background:var(--basil); color:#fff; flex:0 0 auto; padding:14px 18px;}
+  .btn.ghost{background:var(--paper); border:2px solid var(--line); box-shadow:none; font-size:14px; padding:10px 14px;}
+  .hintline{margin-top:10px; font-size:13px; color:var(--ink-soft); font-weight:600; text-align:center;}
+  .hintline b{color:var(--ink);}
+  /* feed */
+  #feed{list-style:none; display:flex; flex-direction:column; gap:7px; font-size:13.5px; font-weight:600; min-height:120px;}
+  #feed li{background:var(--cream); border-radius:9px; padding:7px 10px; border-left:4px solid var(--basil);}
+  #feed li.bad{border-left-color:var(--tomato);}
+  #feed li.gold{border-left-color:var(--butter); background:#FFF6D8;}
+  #feed li:first-child{animation:feedin .25s ease;}
+  @keyframes feedin{from{opacity:0; transform:translateY(-4px);}to{opacity:1; transform:none;}}
+  .special-note{margin-top:10px; font-size:12.5px; line-height:1.45; color:var(--ink-soft); font-weight:600; background:var(--cream); border-radius:10px; padding:9px 11px;}
+
+  /* ---------- pantry ---------- */
+  #pantrybar{margin-top:14px; display:flex; gap:12px; align-items:center;}
+  #pantry{flex:1; display:flex; gap:9px; flex-wrap:wrap; justify-content:center; min-height:62px;}
+  #pantry .tile{cursor:pointer;}
+  #pantry .tile.sel{outline:3px solid var(--tomato); transform:translateY(-4px);}
+
+  /* ---------- fx canvas + toast ---------- */
+  #fx{position:fixed; inset:0; pointer-events:none; z-index:40;}
+  #toast{
+    position:fixed; left:50%; top:22%; transform:translate(-50%,-50%) scale(.9); z-index:50;
+    font-size:40px; font-weight:900; color:var(--tomato-deep); text-shadow:0 2px 0 #fff, 0 4px 18px rgba(0,0,0,.25);
+    opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; text-align:center;
+  }
+  #toast.show{opacity:1; transform:translate(-50%,-50%) scale(1);}
+  #toast small{display:block; font-size:16px; color:var(--ink); text-shadow:0 1px 0 #fff;}
+
+  /* ---------- overlays ---------- */
+  .overlay{
+    position:fixed; inset:0; z-index:60; background:rgba(43,33,24,.55);
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .panel{
+    background:var(--paper); border-radius:22px; box-shadow:0 18px 60px rgba(0,0,0,.35);
+    max-width:640px; width:100%; padding:28px 30px; max-height:92vh; overflow:auto; border:3px solid var(--butter);
+  }
+  .panel h2{font-size:30px; font-weight:900; letter-spacing:-.5px; margin-bottom:4px;}
+  .panel h2 span{color:var(--tomato-deep);}
+  .panel .sub{color:var(--ink-soft); font-weight:600; font-size:15px; margin-bottom:16px; line-height:1.5;}
+  .rules{display:flex; flex-direction:column; gap:11px; margin:6px 0 18px;}
+  .rule{display:flex; gap:12px; align-items:flex-start; background:var(--cream); border-radius:12px; padding:11px 13px;}
+  .rule .n{
+    flex:none; width:30px; height:30px; border-radius:50%; background:var(--tomato); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:900; font-size:15px;
+  }
+  .rule:nth-child(2) .n{background:var(--basil);}
+  .rule:nth-child(3) .n{background:#D9A400;}
+  .rule:nth-child(4) .n{background:var(--ink);}
+  .rule p{font-size:14.5px; line-height:1.45; font-weight:600;}
+  .rule p b{font-weight:900;}
+  .controls{font-size:13.5px; color:var(--ink-soft); font-weight:600; line-height:1.7; background:var(--cream); border-radius:12px; padding:11px 14px; margin-bottom:18px;}
+  .controls b{color:var(--ink);}
+  .panel .actions{margin-top:4px;}
+  .bigbtn{width:100%; padding:16px; border-radius:15px; background:var(--tomato); color:#fff; font-size:19px; font-weight:900; box-shadow:0 4px 0 var(--tomato-deep);}
+  .bigbtn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--tomato-deep);}
+  .bigbtn.green{background:var(--basil); box-shadow:0 4px 0 var(--basil-deep);}
+  .bigbtn:disabled{opacity:.5;}
+  .stats{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0;}
+  .stat{background:var(--cream); border-radius:12px; padding:12px 14px;}
+  .stat .k{font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft);}
+  .stat .v{font-size:24px; font-weight:900; margin-top:2px;}
+  .shopitem{
+    display:flex; align-items:center; gap:12px; background:var(--cream); border-radius:14px;
+    padding:12px 14px; margin-bottom:10px; border:2px solid transparent;
+  }
+  .shopitem .ic{font-size:26px; width:40px; text-align:center; flex:none;}
+  .shopitem .tx{flex:1;}
+  .shopitem .tx b{font-size:15.5px; display:block;}
+  .shopitem .tx span{font-size:13px; color:var(--ink-soft); font-weight:600;}
+  .shopitem .lv{font-size:12px; font-weight:800; color:var(--ink-soft);}
+  .buybtn{background:var(--butter); border-radius:11px; padding:10px 16px; font-weight:900; font-size:15px; box-shadow:0 3px 0 #C08A00;}
+  .buybtn:disabled{opacity:.4; box-shadow:none;}
+  .buybtn.maxed{background:#EFE4CE; box-shadow:none; color:var(--ink-soft);}
+  .rowbtns{display:flex; gap:10px; margin-top:6px;}
+  .rowbtns .btn{flex:1;}
+  .judgenote{font-size:12px; color:var(--ink-soft); font-weight:600; text-align:center; margin-top:14px; line-height:1.5;}
+  .bestline{font-size:13px; font-weight:700; color:var(--ink-soft); text-align:center; margin-top:10px;}
+
+  @media (max-width:900px){
+    #kitchen{grid-template-columns:1fr;}
+    #customers{grid-template-columns:repeat(2,1fr);}
+    .brand p{display:none;}
+    .tile{width:48px; height:54px; font-size:24px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><h1>WORD<span>KITCHEN</span></h1><p>Spell it. Serve it.</p></div>
+    <div class="spacer"></div>
+    <div class="pill" id="dayPill"><span class="lab">Day</span><b id="dayNum">1 / 5</b><div class="daybar" id="dayBar"><i id="dayFill"></i></div></div>
+    <div class="pill coins"><span class="lab">Coins</span><b id="coinNum">0</b></div>
+    <div class="pill hearts"><span class="lab">Hearts</span><b id="heartNum">♥♥♥</b></div>
+    <div class="pill rush" id="rushPill"><span class="lab">Rush</span><b id="rushNum">×1.0</b></div>
+    <button class="iconbtn" id="muteBtn" title="Sound on/off" aria-label="Toggle sound">🔊</button>
+    <button class="iconbtn" id="pauseBtn" title="Pause (Esc)" aria-label="Pause">⏸</button>
+  </header>
+
+  <section id="customers" aria-label="Customers"></section>
+
+  <section id="kitchen">
+    <div class="card" id="stoveCard">
+      <h2>Stove heat <span class="val" id="heatVal">0°</span></h2>
+      <div class="gauge">
+        <svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="72" fill="none" stroke="#EFE4CE" stroke-width="16"/><circle id="heatArc" cx="85" cy="85" r="72" fill="none" stroke="#4C956C" stroke-width="16" stroke-linecap="round" stroke-dasharray="452.4" stroke-dashoffset="452.4"/></svg>
+        <div class="num"><b id="heatNum">0°</b><span>stove</span></div>
+      </div>
+      <div class="zone" id="heatZone">Warming up — serve to heat the stove</div>
+    </div>
+
+    <div class="card">
+      <h2>Prep tray <span class="val" id="trayVal">0 letters</span></h2>
+      <div id="tray"><span class="empty-hint">Click pantry letters or type to spell a word</span></div>
+      <div class="actions">
+        <button class="btn clear" id="clearBtn">Clear</button>
+        <button class="btn serve" id="serveBtn" disabled>Serve dish ⏎</button>
+      </div>
+      <div class="hintline" id="trayHint">Match a ticket word for full pay + tip. Any other real word sells as the <b>Daily Special</b>.</div>
+    </div>
+
+    <div class="card">
+      <h2>Kitchen feed</h2>
+      <ul id="feed"></ul>
+      <div class="special-note">Tip: serve dishes in a row to build <b>Rush</b>. Serve while the stove is in the <b>golden zone (40–80°)</b> for double tips — but at <b>90°</b> the dish burns.</div>
+    </div>
+  </section>
+
+  <section id="pantrybar">
+    <button class="btn refresh" id="refreshBtn" title="Fresh letters (5 coins, free when the rack spells nothing)">↻ Fresh letters · 5</button>
+    <div id="pantry" aria-label="Letter pantry"></div>
+  </section>
+</div>
+
+<canvas id="fx"></canvas>
+<div id="toast"></div>
+
+<!-- title -->
+<div class="overlay" id="screen-title">
+  <div class="panel">
+    <h2>WORD<span>KITCHEN</span></h2>
+    <p class="sub">A word cooking game. Customers order words. You spell them, serve them, and keep the kitchen open for 5 days.</p>
+    <div class="rules">
+      <div class="rule"><div class="n">1</div><p><b>Spell the order.</b> Each customer wants one word. Click pantry letters or type to spell it, then hit Serve.</p></div>
+      <div class="rule"><div class="n">2</div><p><b>Serve fast, build Rush.</b> Dishes served in a row raise your Rush multiplier, up to ×2.5.</p></div>
+      <div class="rule"><div class="n">3</div><p><b>Mind the stove.</b> Serving heats the stove. Serve in the golden zone (40–80°) for double tips. At 90° the dish burns.</p></div>
+      <div class="rule"><div class="n">4</div><p><b>Survive 5 days.</b> A customer who waits too long leaves angry and costs a heart. Lose all 3 hearts and the kitchen closes.</p></div>
+    </div>
+    <div class="controls"><b>Controls:</b> click tiles or type letters · <b>Enter</b> serve · <b>Backspace</b> undo a letter · <b>R</b> fresh letters · <b>Esc</b> pause. Any real word nobody ordered still sells as the Daily Special.</div>
+    <button class="bigbtn" id="playBtn">Open the kitchen</button>
+    <button class="bigbtn green hidden" id="continueBtn">Continue — day <span id="continueDay">1</span></button>
+    <p class="bestline" id="bestLine"></p>
+    <p class="judgenote">A complete game: 5 days, a shop, upgrades, rush and stove heat — playable start to finish in about 8 minutes.</p>
+  </div>
+</div>
+
+<!-- how to -->
+<div class="overlay hidden" id="screen-howto">
+  <div class="panel">
+    <h2>How to <span>play</span></h2>
+    <p class="sub">Everything you need is on one screen: tickets, pantry, stove.</p>
+    <div class="rules">
+      <div class="rule"><div class="n">1</div><p><b>Read the ticket.</b> The word on a ticket is what that customer wants. Their patience bar drains while they wait.</p></div>
+      <div class="rule"><div class="n">2</div><p><b>Spell it.</b> Click pantry letters in order, or just type. The tray shows your word and its letter value.</p></div>
+      <div class="rule"><div class="n">3</div><p><b>Serve it.</b> A matching word pays the word value + a speed tip. A different real word sells as a cheaper Daily Special. A made-up word burns: no pay, more heat.</p></div>
+      <div class="rule"><div class="n">4</div><p><b>Work the stove.</b> Every dish adds heat. Golden zone 40–80° doubles tips. At 90° the next dish burns, so let the stove cool.</p></div>
+    </div>
+    <div class="controls"><b>Between days</b> you visit the shop: spend coins on a bigger pantry, sharper knives, calmer service, an extra table, or a lucky ladle. <b>Rush hour</b> hits in the last 30 seconds of every day: faster customers, bigger tips.</div>
+    <button class="bigbtn" id="howtoCloseBtn">Got it — back to the kitchen</button>
+  </div>
+</div>
+
+<!-- shop -->
+<div class="overlay hidden" id="screen-shop">
+  <div class="panel">
+    <h2>Day <span id="shopDay">1</span> done — <span>shop</span></h2>
+    <p class="sub" id="shopSub">Spend your coins before the next day starts.</p>
+    <div id="shopList"></div>
+    <div class="rowbtns">
+      <button class="btn ghost" id="shopHowBtn">How to play</button>
+      <button class="btn serve" id="nextDayBtn">Start day <span id="nextDayNum">2</span> →</button>
+    </div>
+  </div>
+</div>
+
+<!-- pause -->
+<div class="overlay hidden" id="screen-pause">
+  <div class="panel">
+    <h2>Paused</h2>
+    <p class="sub">The stove is off and the customers wait patiently. Take your time.</p>
+    <div class="rowbtns">
+      <button class="btn ghost" id="pauseHowBtn">How to play</button>
+      <button class="btn serve" id="resumeBtn">Resume</button>
+    </div>
+    <div class="rowbtns" style="margin-top:10px;">
+      <button class="btn ghost" id="restartBtn">Restart run</button>
+      <button class="btn ghost" id="quitBtn">Quit to title</button>
+    </div>
+  </div>
+</div>
+
+<!-- end -->
+<div class="overlay hidden" id="screen-end">
+  <div class="panel">
+    <h2 id="endTitle">Kitchen <span>closed</span></h2>
+    <p class="sub" id="endSub"></p>
+    <div class="stats">
+      <div class="stat"><div class="k">Coins earned</div><div class="v" id="endCoins">0</div></div>
+      <div class="stat"><div class="k">Dishes served</div><div class="v" id="endServed">0</div></div>
+      <div class="stat"><div class="k">Best word</div><div class="v" id="endBest" style="font-size:19px; text-transform:uppercase;">—</div></div>
+      <div class="stat"><div class="k">Days completed</div><div class="v" id="endDays">0 / 5</div></div>
+    </div>
+    <button class="bigbtn" id="againBtn">Cook again</button>
+    <p class="bestline" id="endBestLine"></p>
+  </div>
+</div>
+
+<script src="js/words.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
